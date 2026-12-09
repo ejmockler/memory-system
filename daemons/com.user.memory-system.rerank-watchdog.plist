@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Memory bound for the local reranker (rerank_server.py, port 8360). Reuses
+     embed-watchdog.sh through its env seams; no reranker code changes.
+
+     WHY: the MPS allocator caches a buffer for every distinct padded batch
+     shape and never returns them. A 1.2 GB model reached a 42 GB footprint
+     after 8 days of ordinary 15-document recalls (2026-11-29). A fresh process
+     sits at ~2 GB and reloads in 2-5 s.
+
+     ROLE SINCE 2026-11-30: backstop. rerank_server.py now scores one document
+     per pass (no padding) and releases the MPS cache itself above 4 GB
+     (RERANK_MPS_CACHE_CEILING_MB), holding about 4 GB. Releasing the cache was
+     NOT safe while passes were padded fp16 batches: it made the intermittent
+     wrong-score fault of those batches about 10x more frequent. If anyone sets
+     RERANK_BATCH_SIZE back above 1, set RERANK_MPS_CACHE_CEILING_MB=0 with it
+     and let this watchdog bound the memory instead.
+
+     Restart happens only when no request is connected (busy-guard), unless the
+     footprint passes the hard ceiling. A recall landing in the reload window
+     takes the existing reorder-only degrade path. -->
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>@@HOME@@</string>
+		<key>PATH</key>
+		<string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>WATCHDOG_LABEL</key>
+		<string>com.user.memory-system.rerank-server</string>
+		<key>WATCHDOG_THRESHOLD_GB</key>
+		<string>12</string>
+		<key>WATCHDOG_HARD_CEILING_GB</key>
+		<string>24</string>
+		<key>WATCHDOG_BUSY_CMD</key>
+		<string>lsof -nP -iTCP:8360 -sTCP:ESTABLISHED</string>
+		<key>WATCHDOG_TERM_GRACE_S</key>
+		<string>10</string>
+		<key>WATCHDOG_LOG</key>
+		<string>@@REPO@@/daemons/logs/rerank-watchdog.log</string>
+	</dict>
+	<key>Label</key>
+	<string>com.user.memory-system.rerank-watchdog</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>@@REPO@@/daemons/embed-watchdog.sh</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>@@REPO@@/daemons/logs/rerank-watchdog.stderr</string>
+	<key>StandardOutPath</key>
+	<string>@@REPO@@/daemons/logs/rerank-watchdog.stdout</string>
+	<key>StartInterval</key>
+	<integer>60</integer>
+	<key>WorkingDirectory</key>
+	<string>@@REPO@@</string>
+</dict>
+</plist>

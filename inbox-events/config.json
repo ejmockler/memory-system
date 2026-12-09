@@ -1,0 +1,75 @@
+{
+  "port": 4517,
+  "mail_window_days": 45,
+  "whatsapp_window_days": 21,
+  "group_active_days": 7,
+  "extra_my_addresses": [
+    "me@work.example"
+  ],
+  "scope": {
+    "note": "Only items matching this list are marked project scope. Everything else stays on this machine and is never exported.",
+    "mail_domains": [
+      "project.example",
+      "partner.example"
+    ],
+    "mail_addresses": [
+      "collaborator@example.com"
+    ],
+    "whatsapp_labels": [
+      "Project Group",
+      "Alex Example"
+    ]
+  },
+  "sources": {
+    "mail": {
+      "ledger": "mail.jsonl",
+      "stale_hours": 6,
+      "rules": true
+    },
+    "whatsapp": {
+      "ledger": "whatsapp.jsonl",
+      "stale_hours": 24,
+      "rules": true
+    },
+    "slack": {
+      "ledger": "slack.jsonl",
+      "stale_hours": 48,
+      "rules": false
+    },
+    "imessage": {
+      "ledger": "imessage.jsonl",
+      "stale_hours": 72,
+      "rules": false
+    },
+    "telegram": {
+      "ledger": "telegram.jsonl",
+      "stale_hours": 48,
+      "rules": false
+    },
+    "github": {
+      "ledger": "github-events.jsonl",
+      "stale_hours": 48,
+      "rules": false
+    },
+    "granola": {
+      "path": "storage/granola",
+      "stale_hours": 24,
+      "rules": false
+    },
+    "signal": {
+      "captured": false,
+      "rules": false,
+      "note": "no connector; read by window capture only"
+    },
+    "notion": {
+      "captured": false,
+      "rules": false,
+      "note": "connector disconnected"
+    },
+    "calendar": {
+      "captured": false,
+      "rules": false,
+      "note": "read on request only"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>com.user.memory-system.queryd</string>
+<key>ProgramArguments</key><array><string>@@NODE@@</string><string>--max-old-space-size=24576</string><string>@@REPO@@/mcp/daemon/queryd.js</string></array>
+<key>WorkingDirectory</key><string>@@REPO@@</string>
+<key>KeepAlive</key><true/>
+<key>ProcessType</key><string>Interactive</string>
+<key>StandardOutPath</key><string>@@REPO@@/daemons/logs/queryd.stdout</string>
+<key>StandardErrorPath</key><string>@@REPO@@/daemons/logs/queryd.stderr</string>
+<key>EnvironmentVariables</key><dict><key>HOME</key><string>@@HOME@@</string><key>MEMORY_ROOT</key><string>@@REPO@@</string><key>QUERYD_MODEL_VERSIONS</key><string>@@QUERYD_MODEL@@</string></dict>
+</dict></plist>
